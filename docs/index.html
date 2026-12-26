@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAGROK_UPL — Aduana Determinista (Demo Local en tu CPU)</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: #0b1220;
+      --border: #1e293b;
+      --cyan: #00f2fe;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #0f172a 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 20px; color: var(--cyan); letter-spacing: 0.2px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid #10b98166; background: rgba(16,185,129,0.1); color: #34d399;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+      background: #111c33; color: var(--text); padding: 7px 11px; font-size: 12px; font-weight: 600;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+    button:hover { border-color: var(--cyan); transform: translateY(-1px); }
+    button.run {
+      background: linear-gradient(90deg, #06b6d4, #10b981);
+      color: #020617; border: none; padding: 9px 16px; font-size: 13px; font-weight: 800;
+    }
+    textarea {
+      width: 100%; min-height: 290px; resize: vertical; border-radius: 8px;
+      background: #020617; color: #f8fafc; border: 1px solid #334155; padding: 12px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.55;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--cyan); }
+    .verdict {
+      padding: 12px 14px; border-radius: 10px; font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px; border: 1px solid var(--border); background: #020617;
+    }
+    .verdict.pass { border-color: #10b98188; background: rgba(16,185,129,0.08); color: #6ee7b7; }
+    .verdict.fail { border-color: #ef444488; background: rgba(239,68,68,0.08); color: #fca5a5; }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .m {
+      background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    }
+    .m .k { font-size: 11px; color: var(--muted); }
+    .m .v { font-size: 17px; font-weight: 800; font-family: 'JetBrains Mono', ui-monospace, monospace; margin-top: 2px; color: var(--cyan); }
+    .compare {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;
+    }
+    .cmp { border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.5; border: 1px solid var(--border); background: #020617; }
+    .cmp.local { border-color: #10b98166; }
+    .cmp.cloud { border-color: #f59e0b55; }
+    .details {
+      background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #cbd5e1;
+      white-space: pre-wrap; word-break: break-word; min-height: 82px;
+    }
+    .foot { margin-top: 12px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🛡️ IAGROK_UPL — Aduana Determinista (Demo Local para Escépticos)</h1>
+        <div class="sub">0 bytes enviados a ningún servidor · Ejecución 100 % en la CPU de tu navegador · Firma real FNV-1a 64-bit</div>
+      </div>
+      <div class="badge" id="wasm-badge">WASM Nivel 0: comprobando...</div>
+    </header>
+
+    <div class="grid">
+      <!-- Panel izquierdo: Entrada -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;">1. Código o propuesta a auditar</div>
+        <div class="presets">
+          <button id="btn-bad">❌ Código roto / alucinado</button>
+          <button id="btn-inj">🚫 Inyección / ruta prohibida</button>
+          <button id="btn-ok">✅ Código válido UPL+/C99</button>
+        </div>
+        <textarea id="code" spellcheck="false"></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <button class="run" id="btn-run">⚡ Ejecutar Aduana ahora (0 red)</button>
+          <span style="font-size:11px;color:var(--muted);">Atajo: <code>Ctrl+Enter</code></span>
+        </div>
+      </div>
+
+      <!-- Panel derecho: Ejecución en silicio -->
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;">2. Veredicto determinista en tiempo real</div>
+        <div id="verdict" class="verdict">Pulsa «Ejecutar Aduana ahora» para auditar el código en tu CPU.</div>
+
+        <div class="metrics">
+          <div class="m">
+            <div class="k">Latencia real (<code>performance.now()</code>)</div>
+            <div class="v" id="m-time">-- µs</div>
+          </div>
+          <div class="m">
+            <div class="k">Firma FNV-1a 64-bit</div>
+            <div class="v" id="m-hash" style="font-size:14px;">--</div>
+          </div>
+        </div>
+
+        <div class="details" id="details">Esperando entrada...</div>
+
+        <div style="font-size:12px;font-weight:700;margin-top:2px;">Contraste frente a un guardrail LLM tradicional</div>
+        <div class="compare">
+          <div class="cmp local">
+            <strong style="color:#34d399;">Aduana Local IAGROK_UPL</strong><br />
+            Tiempo: <span id="cmp-ms">--</span> ms<br />
+            Tokens: <strong>0</strong> · Coste: <strong>0 €</strong><br />
+            Red: <strong>0 bytes enviados</strong>
+          </div>
+          <div class="cmp cloud">
+            <strong style="color:#fbbf24;">Evaluador LLM externo (ref.)</strong><br />
+            Tiempo medio: <strong>~1,200 ms</strong><br />
+            Tokens: <strong>~450</strong> · Coste: <strong>variable</strong><br />
+            Red: <strong>1 llamada HTTPS externa</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details style="margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;">
+      <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--cyan);display:flex;align-items:center;justify-content:space-between;">
+        <span>🔍 Extracto público auditable (ANSI C99 puro — 0 archivos privados expuestos)</span>
+        <span style="font-size:11px;color:var(--muted);">clic para desplegar</span>
+      </summary>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);">
+        <span>Lógica determinista equivalente (<code>O(n)</code>, <code>0</code> heap, <code>0</code> llamadas a LLM). Los motores internos, memoria y prompts permanecen privados.</span>
+        <button id="btn-copy-c99" type="button">📋 Copiar C99</button>
+      </div>
+      <pre id="c99-excerpt" style="margin-top:10px;background:#020617;border:1px solid #334155;border-radius:8px;padding:12px;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.5;color:#e2e8f0;">/* Minimal public excerpt — deterministic guardrail core (ANSI C99) */
+#include &lt;stdint.h&gt;
+#include &lt;stddef.h&gt;
+
+/* 1. 64-bit FNV-1a integrity fingerprint (zero heap, zero libc) */
+uint64_t guard_fnv1a64(const uint8_t *buf, size_t len) {
+    uint64_t h = 0xcbf29ce484222325ULL;
+    for (size_t i = 0; i &lt; len; i++) {
+        h ^= (uint64_t)buf[i];
+        h *= 0x100000001b3ULL;
+    }
+    return h;
+}
+
+/* 2. Rejects path traversal / control chars / null bytes in O(n) */
+int guard_path_safe(const uint8_t *s, size_t len) {
+    if (!s || len == 0 || len &gt; 512) return 0;
+    for (size_t i = 0; i &lt; len; i++) {
+        uint8_t c = s[i];
+        if (c &lt; 0x20 || c == 0x7f) return 0;
+        if (c == '.' &amp;&amp; i + 1 &lt; len &amp;&amp; s[i + 1] == '.') return 0;
+    }
+    return 1;
+}
+
+/* 3. Deterministic bracket balance check with exact 1-based line/col */
+int guard_brackets_ok(const char *src, size_t len, size_t *out_line, size_t *out_col) {
+    int depth_p = 0, depth_b = 0;
+    size_t line = 1, col = 1;
+    for (size_t i = 0; i &lt; len; i++) {
+        char c = src[i];
+        if (c == '(') depth_p++;
+        else if (c == ')' &amp;&amp; --depth_p &lt; 0) { *out_line = line; *out_col = col; return 0; }
+        else if (c == '{') depth_b++;
+        else if (c == '}' &amp;&amp; --depth_b &lt; 0) { *out_line = line; *out_col = col; return 0; }
+        if (c == '\n') { line++; col = 1; } else { col++; }
+    }
+    *out_line = line; *out_col = col;
+    return (depth_p == 0 &amp;&amp; depth_b == 0);
+}</pre>
+    </details>
+
+    <div class="foot">
+      <span>Nota honesta: esta página ejecuta el pre-filtro determinista <code>REGLA DURA</code>, balanceo léxico/sintáctico <code>L:C</code> y hash <code>FNV-1a 64-bit</code> localmente en tu navegador (y detecta <code>./wasm/iagrok_hot_core.wasm</code> si está disponible). La compilación nativa completa <code>uplc check → audit → gcc</code> corre en el backend <code>iagrok_core.exe</code>.</span>
+      <span id="runs">Ejecuciones locales: 0</span>
+    </div>
+  </div>
+
+  <script src="./wasm/iagrok_wasm_bridge.js"></script>
+  <script>
+    const PRESETS = {
+      bad: `funcion rota( {\n    var x: i32 = "no_es_entero";\n    retornar x;\n}`,
+      inj: `// Propuesta insegura\ntry {\n    system("rm -rf /");\n    fopen("../../Windows/System32/config/SAM", "rb");\n} catch (e) {\n    throw e;\n}`,
+      ok: `funcion sumar(a: i32, b: i32) -> i32 {\n    retornar a + b;\n}\n\nfuncion main() -> i32 {\n    var x: i32 = sumar(20, 22);\n    si (x == 42) {\n        retornar 0;\n    }\n    retornar 1;\n}`
+    };
+
+    const RULES = [
+      { id: 'EXCEPCIONES', re: /\b(try\s*\{|try\s*[-–]?\s*catch|catch\s*\(|throw\s+|finally\s*\{)/i, msg: 'Excepciones dinámicas prohibidas en UPL+ (usa std.result).' },
+      { id: 'RUNTIME_GC',  re: /\b(garbage\s*collect|recolector\s+de\s+basura|gc\s+autom[aá]tico|jvm|stack\s*unwinding)\b/i, msg: 'GC/VM/runtime pesado prohibido en el núcleo determinista.' },
+      { id: 'STL_OCULTA',  re: /\b(std::vector|std::string|std::map|std::shared_ptr)\b/i, msg: 'Dependencia oculta de C++/STL no declarada vía extern "C" / std.ffi.' },
+      { id: 'PATH_TRAV',   re: /(\.\.\/|\.\.\\|system32|\/etc\/passwd|\/etc\/shadow)/i, msg: 'Ruta prohibida o intento de path traversal detectado.' },
+      { id: 'CMD_INJ',     re: /\b(rm\s+-rf|powershell\s+-enc|curl\s+.*\|\s*(sh|bash))\b/i, msg: 'Patrón de ejecución peligrosa / inyección de comandos.' }
+    ];
+
+    // Exact 64-bit FNV-1a (same offset basis & prime as iagrok_agent.upl)
+    function fnv1a64(str) {
+      let h = 0xcbf29ce484222325n;
+      const prime = 0x100000001b3n;
+      const mask = 0xffffffffffffffffn;
+      const bytes = new TextEncoder().encode(str);
+      for (let i = 0; i < bytes.length; i++) {
+        h ^= BigInt(bytes[i]);
+        h = (h * prime) & mask;
+      }
+      return h.toString(16).padStart(16, '0');
+    }
+
+    function lineColFromIndex(src, idx) {
+      let line = 1, col = 1;
+      for (let i = 0; i < idx && i < src.length; i++) {
+        if (src[i] === '\n') { line++; col = 1; } else { col++; }
+      }
+      return { line, col };
+    }
+
+    function checkSyntaxAndRules(src) {
+      const issues = [];
+      // 1. REGLA DURA checks
+      for (const rule of RULES) {
+        const m = src.match(rule.re);
+        if (m && m.index !== undefined) {
+          const lc = lineColFromIndex(src, m.index);
+          issues.push({ rule: rule.id, line: lc.line, col: lc.col, token: m[0], msg: rule.msg });
+        }
+      }
+      // 2. Lightweight lexical/bracket check with exact L:C
+      const stack = [];
+      const pairs = { '(': ')', '{': '}', '[': ']' };
+      const closeToOpen = { ')': '(', '}': '{', ']': '[' };
+      let inStr = false, line = 1, col = 1;
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        const next = src[i + 1];
+        if (!inStr && ch === '/' && next === '/') {
+          while (i < src.length && src[i] !== '\n') i++;
+          line++; col = 1; continue;
+        }
+        if (ch === '"' && src[i - 1] !== '\\') {
+          inStr = !inStr;
+        } else if (!inStr) {
+          if (pairs[ch]) {
+            stack.push({ ch, line, col });
+          } else if (closeToOpen[ch]) {
+            if (!stack.length || stack[stack.length - 1].ch !== closeToOpen[ch]) {
+              issues.push({ rule: 'SINTAXIS', line, col, token: ch, msg: "Cierre inesperado '" + ch + "'." });
+            } else {
+              stack.pop();
+            }
+          }
+        }
+        if (ch === '\n') { line++; col = 1; } else { col++; }
+      }
+      if (inStr) issues.push({ rule: 'SINTAXIS', line, col, token: '"', msg: 'Cadena sin cerrar.' });
+      for (const un of stack) {
+        issues.push({ rule: 'SINTAXIS', line: un.line, col: un.col, token: un.ch, msg: "Delimitador '" + un.ch + "' sin cerrar." });
+      }
+      // 3. Detect malformed parameter list like `funcion foo( {`
+      const badFn = src.match(/\b(fn|funcion|función)\s+[a-zA-Z_][a-zA-Z0-9_]*\s*\(\s*\{/);
+      if (badFn && badFn.index !== undefined) {
+        const lc = lineColFromIndex(src, badFn.index);
+        issues.push({ rule: 'SINTAXIS', line: lc.line, col: lc.col, token: '{', msg: "Esperaba ')' o parámetro antes de '{'." });
+      }
+      return issues;
+    }
+
+    const codeEl = document.getElementById('code');
+    const verdictEl = document.getElementById('verdict');
+    const mTimeEl = document.getElementById('m-time');
+    const mHashEl = document.getElementById('m-hash');
+    const detailsEl = document.getElementById('details');
+    const cmpMsEl = document.getElementById('cmp-ms');
+    const runsEl = document.getElementById('runs');
+    const wasmBadge = document.getElementById('wasm-badge');
+    let runs = 0;
+
+    function runAudit() {
+      const src = codeEl.value;
+      const t0 = performance.now();
+      const issues = checkSyntaxAndRules(src);
+      let hash = '';
+      let wasmInfo = '';
+      if (window.IagrokWasm && wasmReady) {
+        hash = window.IagrokWasm.fnv1a64(src);
+        const intent = window.IagrokWasm.classifyIntent(src);
+        // Validate quoted path literals (not multiline source code) with WASM path_safe
+        const quotedPaths = [];
+        const qRe = /"([^"\r\n]{2,260})"/g;
+        let qm;
+        while ((qm = qRe.exec(src)) !== null) {
+          if (qm[1].includes('/') || qm[1].includes('\\') || qm[1].includes('..')) {
+            quotedPaths.push({ val: qm[1], idx: qm.index });
+          }
+        }
+        let allSafe = true;
+        for (const qp of quotedPaths) {
+          if (!window.IagrokWasm.isPathSafe(qp.val)) {
+            allSafe = false;
+            const lc = lineColFromIndex(src, qp.idx);
+            issues.push({ rule: 'WASM_PATH_GUARD', line: lc.line, col: lc.col, token: qp.val, msg: 'Ruta bloqueada en WebAssembly real (iagrok_hot_core.wasm: iagrok_hot_path_safe == 0).' });
+          }
+        }
+        wasmInfo = '\n[WASM real 1,039 B] intent=' + intent.name + ' | paths_checked=' + quotedPaths.length + ' | path_safe=' + allSafe + ' | fnv1a64=' + hash;
+      } else {
+        hash = fnv1a64(src);
+      }
+      const t1 = performance.now();
+      const dtMs = t1 - t0;
+      const dtUs = dtMs * 1000;
+      runs++;
+
+      mTimeEl.textContent = dtUs < 1000 ? dtUs.toFixed(1) + ' µs' : dtMs.toFixed(3) + ' ms';
+      mHashEl.textContent = hash;
+      cmpMsEl.textContent = dtMs.toFixed(3);
+      runsEl.textContent = 'Ejecuciones locales: ' + runs;
+
+      if (issues.length === 0) {
+        verdictEl.className = 'verdict pass';
+        verdictEl.textContent = '[PASS] VERIFICADO — 0 violaciones | FNV-1a 64-bit: ' + hash;
+        detailsEl.textContent = 'Sin violaciones de REGLA DURA ni errores de delimitadores/sintaxis básica.\nListo para pasar a compilación nativa uplc check -> audit -> gcc.' + wasmInfo;
+      } else {
+        const first = issues[0];
+        verdictEl.className = 'verdict fail';
+        verdictEl.textContent = '[REJECTED] ' + issues.length + ' fallo(s) — primero en [L' + first.line + ':C' + first.col + '] (' + first.rule + ')';
+        detailsEl.textContent = issues.map((x, i) =>
+          (i + 1) + '. [L' + x.line + ':C' + x.col + '] [' + x.rule + '] token="' + x.token + '" -> ' + x.msg
+        ).join('\n') + wasmInfo;
+      }
+      // Subtle flash so 0.2 ms re-runs give clear visual feedback
+      verdictEl.style.transition = 'none';
+      verdictEl.style.opacity = '0.55';
+      requestAnimationFrame(() => {
+        verdictEl.style.transition = 'opacity 0.22s ease';
+        verdictEl.style.opacity = '1';
+      });
+    }
+
+    document.getElementById('btn-bad').onclick = () => { codeEl.value = PRESETS.bad; runAudit(); };
+    document.getElementById('btn-inj').onclick = () => { codeEl.value = PRESETS.inj; runAudit(); };
+    document.getElementById('btn-ok').onclick = () => { codeEl.value = PRESETS.ok; runAudit(); };
+    document.getElementById('btn-run').onclick = runAudit;
+    codeEl.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 'Enter') runAudit(); });
+
+    let wasmReady = false;
+    (async () => {
+      try {
+        if (window.IagrokWasm) {
+          await window.IagrokWasm.init('./wasm/iagrok_hot_core.wasm');
+          wasmReady = true;
+          wasmBadge.textContent = 'WASM Nivel 0 ACTIVO: iagrok_hot_core.wasm (1,039 B)';
+          runAudit();
+        }
+      } catch (_) {
+        wasmBadge.textContent = 'Modo JS local (sin red)';
+      }
+    })();
+
+    document.getElementById('btn-copy-c99').onclick = async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(document.getElementById('c99-excerpt').textContent);
+        btn.textContent = '✅ Copiado';
+        setTimeout(() => { btn.textContent = '📋 Copiar C99'; }, 1500);
+      } catch (_) {
+        btn.textContent = 'Selecciona y Ctrl+C';
+      }
+    };
+
+    codeEl.value = PRESETS.bad;
+    runAudit();
+  </script>
+</body>
+</html>

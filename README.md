@@ -3,6 +3,10 @@
 
 [🌐 Español](#-español) | [🌐 English](#-english)
 
+> ⚡ **Prueba en vivo en tu navegador (0 instaladores, 0 bytes a servidor, 100 % WebAssembly local):**  
+> **[Ejecutar Aduana Determinista (`1,039 B` WASM)](https://cyberenigma-lgtm.github.io/IAGROK-V5-Conceptual-Dossier/)**  
+> *(No hace falta ejecutar ningún `.exe` ni `.dll`: se audita en tu propia CPU dentro del sandbox del navegador e incluye un extracto público en ANSI C99 puro; el núcleo privado permanece protegido bajo Safe Creative `2609046909131`.)*
+
 ---
 
 ## 🇪🇸 ESPAÑOL

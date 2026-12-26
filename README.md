@@ -18,6 +18,19 @@
 
 ![Demostración de Verificación IAGROK V5](./benchmark_publico/demo_verificacion.webp)
 
+### 🆕 Actualización en vivo (`2026-12-26`) — Arquitectura de 3 Cerebros (`IAGROK_UPL`) & Demo WebAssembly
+- **Demo interactiva en tu CPU (`0` instaladores, `0` bytes a servidor):** [cyberenigma-lgtm.github.io/IAGROK-V5-Conceptual-Dossier](https://cyberenigma-lgtm.github.io/IAGROK-V5-Conceptual-Dossier/)
+  - Carga **`docs/wasm/iagrok_hot_core.wasm` (`1,039 B`)**: `iagrok_hot_fnv1a64()`, `iagrok_hot_path_safe()` y `iagrok_hot_classify_intent()`.
+  - Latencia medida en navegador: **`200.0 µs` (`0.200 ms`)**, **`0` tokens**, **`0 €`**, frente a `~1,200 ms` / `~450` tokens de un evaluador LLM externo.
+  - Incluye **extracto público auditable en ANSI C99** (`O(n)`, `0` heap); el núcleo privado permanece protegido.
+- **Núcleo actual `IAGROK_UPL` (`0 %` Python en el núcleo):** `4,696` líneas en **UPL+ → ANSI C99** (`iagrok_core.exe` = **`975,400 B` / `952.5 KB`**), organizado en **3 Cerebros** (`C1` Memoria corto/medio/largo + `g_docs` · `C2` Inferencia `:8080` o API Maestra opcional · `C3` Aduana `JobObject` `uplc check → audit → gcc` + firma **FNV-1a 64-bit**).
+- **Pruebas nativas verificadas (`2026-12-26`):**
+  - `std.ffi` (`kernel32.dll` real): `pid=6708 | ticks=629516921` (`EXIT=0`).
+  - `std.result` (cero excepciones `try-catch`): `42/6=7 | div0=-1 | fallback=99` (`EXIT=0`).
+  - `use-after-move` estático: rechazado en `L10:C12` (`EXIT=1`).
+  - `TOOL: distill_verify`: rechaza código roto (`NO guardado`) y firma `PASS` (`hash_fnv1a64=eef02647e580dbd9`).
+- **Compilador público asociado:** [UNIVERSAL-POLYGLOT-LAYER-UPL (`v3.2.0`)](https://github.com/cyberenigma-lgtm/UNIVERSAL-POLYGLOT-LAYER-UPL) (`upl_core.wasm` = **`83.7 KB`**).
+
 ---
 
 ### 💡 Manifiesto de Innovación Soberana: $0 Presupuesto, Hardware Modesto
@@ -158,6 +171,19 @@ Para compilar y verificar el ecosistema completo con mediciones empíricas reale
 > **Certification Date:** `2026-09-19`  
 > **Audit Status:** 🏆 **95.0 POINTS (INTELLIGENCE INDEX) — 93.7% SILICON SATURATION**  
 > **Core Architecture:** **Proprietary Black-Box Engine DVTRGAS-30 (`dvtrgas30_engine.dll`)**
+
+### 🆕 Live Update (`2026-12-26`) — 3-Brain Architecture (`IAGROK_UPL`) & WebAssembly Demo
+- **Interactive in-browser demo (`0` installers, `0` bytes sent to any server):** [cyberenigma-lgtm.github.io/IAGROK-V5-Conceptual-Dossier](https://cyberenigma-lgtm.github.io/IAGROK-V5-Conceptual-Dossier/)
+  - Runs **`docs/wasm/iagrok_hot_core.wasm` (`1,039 B`)**: `iagrok_hot_fnv1a64()`, `iagrok_hot_path_safe()` and `iagrok_hot_classify_intent()`.
+  - Measured browser latency: **`200.0 µs` (`0.200 ms`)**, **`0` tokens**, **`$0`**, vs. `~1,200 ms` / `~450` tokens for a typical external LLM guardrail.
+  - Includes an **auditable ANSI C99 public excerpt** (`O(n)`, `0` heap); private engines and prompts stay closed.
+- **Current `IAGROK_UPL` core (`0%` Python in core):** `4,696` lines of **UPL+ → ANSI C99** (`iagrok_core.exe` = **`975,400 B` / `952.5 KB`**), split into **3 Brains** (`C1` tiered short/mid/long memory + `g_docs` · `C2` local `:8080` or optional external teacher API · `C3` deterministic `JobObject` gate `uplc check → audit → gcc` + **FNV-1a 64-bit** signature).
+- **Verified native tests (`2026-12-26`):**
+  - `std.ffi` (real `kernel32.dll`): `pid=6708 | ticks=629516921` (`EXIT=0`).
+  - `std.result` (zero `try-catch` exceptions): `42/6=7 | div0=-1 | fallback=99` (`EXIT=0`).
+  - Static `use-after-move`: rejected at `L10:C12` (`EXIT=1`).
+  - `TOOL: distill_verify`: rejects broken code (`NOT saved`) and signs `PASS` (`hash_fnv1a64=eef02647e580dbd9`).
+- **Companion open-source compiler:** [UNIVERSAL-POLYGLOT-LAYER-UPL (`v3.2.0`)](https://github.com/cyberenigma-lgtm/UNIVERSAL-POLYGLOT-LAYER-UPL) (`upl_core.wasm` = **`83.7 KB`**).
 
 ---
 

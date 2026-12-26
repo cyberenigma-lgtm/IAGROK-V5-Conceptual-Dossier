@@ -30,6 +30,7 @@
   - `use-after-move` estático: rechazado en `L10:C12` (`EXIT=1`).
   - `TOOL: distill_verify`: rechaza código roto (`NO guardado`) y firma `PASS` (`hash_fnv1a64=eef02647e580dbd9`).
 - **Compilador público asociado:** [UNIVERSAL-POLYGLOT-LAYER-UPL (`v3.2.0`)](https://github.com/cyberenigma-lgtm/UNIVERSAL-POLYGLOT-LAYER-UPL) (`upl_core.wasm` = **`83.7 KB`**).
+- **Capa de arranque bare-metal (`NeuroBoot`):** motor/arranque modificado del ecosistema diseñado para ejecutar incluso un sistema operativo completo sobre silicio (`boot_x64.S`, `neuro_debugger.c`, fuera de este repo público).
 
 ---
 
@@ -184,6 +185,7 @@ Para compilar y verificar el ecosistema completo con mediciones empíricas reale
   - Static `use-after-move`: rejected at `L10:C12` (`EXIT=1`).
   - `TOOL: distill_verify`: rejects broken code (`NOT saved`) and signs `PASS` (`hash_fnv1a64=eef02647e580dbd9`).
 - **Companion open-source compiler:** [UNIVERSAL-POLYGLOT-LAYER-UPL (`v3.2.0`)](https://github.com/cyberenigma-lgtm/UNIVERSAL-POLYGLOT-LAYER-UPL) (`upl_core.wasm` = **`83.7 KB`**).
+- **Bare-metal boot layer (`NeuroBoot`):** modified boot/execution engine in the ecosystem built to launch even a full operating system directly on hardware (`boot_x64.S`, `neuro_debugger.c`, kept private outside this public repo).
 
 ---
 
